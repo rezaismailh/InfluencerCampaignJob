@@ -152,7 +152,26 @@
     "pending": "Menunggu konfirmasi",
     "unsubscribed": "Berhenti",
     "copyLink": "Salin tautan",
-    "publicLink": "Tautan publik"
+    "publicLink": "Tautan publik",
+    "bots": "Bot",
+    "audit": "Jejak",
+    "botTitle": "Akses bot",
+    "botBody": "Bot memanggil API admin dengan kunci, tanpa masuk lewat layar ini. Rahasianya hanya ditampilkan sekali.",
+    "botName": "Nama",
+    "botScopes": "Yang boleh dilakukan kunci ini",
+    "scopeRead": "Baca lowongan, lamaran, dan pelanggan",
+    "scopeWrite": "Buat dan ubah lowongan",
+    "scopeNotify": "Kirim email notifikasi",
+    "createBot": "Buat kunci",
+    "botSecret": "Salin kunci ini sekarang. Tali tidak akan menampilkannya lagi.",
+    "revoke": "Cabut",
+    "revoked": "Dicabut",
+    "lastUsed": "Terakhir dipakai {when}",
+    "neverUsed": "Belum pernah dipakai",
+    "noBots": "Belum ada kunci bot.",
+    "auditTitle": "Jejak bot",
+    "noAudit": "Belum ada aksi bot.",
+    "active": "Aktif"
   },
   "inApp": {
     "hint": "Kamu membuka Tali di {app}. Halaman ini tetap bisa dipakai di sini.",
@@ -259,7 +278,10 @@
     "not_found": "Data tidak ditemukan.",
     "job_not_open": "Lowongan ini tidak menerima lamaran.",
     "job_closed": "Batas kirim sudah lewat.",
-    "sheets_not_configured": "Google Sheets belum disiapkan. Lamaran tetap tersimpan di database."
+    "sheets_not_configured": "Google Sheets belum disiapkan. Lamaran tetap tersimpan di database.",
+    "invalid_form": "Formulir tidak bisa disimpan. Periksa label dan pilihan setiap isian.",
+    "confirm_required": "Aksi ini butuh konfirmasi yang eksplisit.",
+    "bot_name": "Beri nama bot, minimal dua karakter."
   },
   "email": {
     "confirmSubject": "Konfirmasi kabar lowongan Tali",

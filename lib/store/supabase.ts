@@ -21,7 +21,8 @@ import type {
   SheetStatus,
   Subscriber,
 } from '@/lib/types';
-import type { CodeCheck, JobInput, ResponseInput, Store, SubscribeResult } from './types';
+import type { AppStats, AuditEvent, AuditInput, BotKeyPublic, BotScope, CodeCheck, JobInput, ResponseInput, Store, SubscribeResult } from './types';
+import { BOT_SCOPES } from './types';
 
 type Row = Record<string, unknown>;
 
@@ -398,4 +399,117 @@ export const supabaseStore: Store = {
     const { error } = await db().from('admin_codes').delete().eq('email', email.toLowerCase());
     if (error) throw new Error(error.message);
   },
+  async deleteJob(id) {
+    const { data, error } = await db().from('jobs').delete().eq('id', id).select('id');
+    if (error) throw new Error(error.message);
+    return (data ?? []).length > 0;
+  },
+  async stats() {
+    const jobs = await countBy('jobs', 'status');
+    const subscribers = await db().from('subscribers').select('confirmed_at, unsubscribed_at');
+    if (subscribers.error) throw new Error(subscribers.error.message);
+    const rows = (subscribers.data ?? []) as Row[];
+    const notes = await countBy('notification_queue', 'status');
+    const responses = await db().from('responses').select('*', { count: 'exact', head: true });
+    if (responses.error) throw new Error(responses.error.message);
+    return {
+      jobs: { draft: jobs.draft ?? 0, published: jobs.published ?? 0, closed: jobs.closed ?? 0 },
+      subscribers: {
+        confirmed: rows.filter((row) => row.confirmed_at && !row.unsubscribed_at).length,
+        pending: rows.filter((row) => !row.confirmed_at && !row.unsubscribed_at).length,
+        unsubscribed: rows.filter((row) => row.unsubscribed_at).length,
+      },
+      responses: responses.count ?? 0,
+      notifications: {
+        pending: notes.pending ?? 0,
+        sending: notes.sending ?? 0,
+        sent: notes.sent ?? 0,
+        failed: notes.failed ?? 0,
+        skipped: notes.skipped ?? 0,
+      },
+    } satisfies AppStats;
+  },
+  async createBotKey(input) {
+    const { data, error } = await db().from('bot_keys').insert({
+      name: input.name,
+      key_hash: input.keyHash,
+      prefix: input.prefix,
+      scopes: input.scopes,
+    }).select('id, name, prefix, scopes, created_at, last_used_at, revoked_at').single();
+    if (error) throw new Error(error.message);
+    return mapBotKey(data as Row);
+  },
+  async listBotKeys() {
+    const { data, error } = await db().from('bot_keys').select('id, name, prefix, scopes, created_at, last_used_at, revoked_at').order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as Row[]).map(mapBotKey);
+  },
+  async findBotKeyByHash(keyHash) {
+    const { data, error } = await db().from('bot_keys').select('id, name, prefix, scopes, created_at, last_used_at, revoked_at').eq('key_hash', keyHash).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? mapBotKey(data as Row) : null;
+  },
+  async touchBotKey(id, at = new Date()) {
+    const { error } = await db().from('bot_keys').update({ last_used_at: at.toISOString() }).eq('id', id);
+    if (error) throw new Error(error.message);
+  },
+  async revokeBotKey(id, at = new Date()) {
+    const { data, error } = await db().from('bot_keys').update({ revoked_at: at.toISOString() }).eq('id', id).is('revoked_at', null).select('id');
+    if (error) throw new Error(error.message);
+    return (data ?? []).length > 0;
+  },
+  async appendAudit(event: AuditInput) {
+    const { error } = await db().from('audit_events').insert({
+      bot_key_id: event.botKeyId,
+      bot_name: event.botName,
+      action: event.action,
+      target: event.target,
+      ok: event.ok,
+      detail: event.detail ?? {},
+    });
+    if (error) throw new Error(error.message);
+  },
+  async listAudit(limit = 100) {
+    const { data, error } = await db().from('audit_events').select('*').order('created_at', { ascending: false }).limit(limit);
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as Row[]).map((row) => ({
+      id: String(row.id),
+      botKeyId: row.bot_key_id ? String(row.bot_key_id) : null,
+      botName: String(row.bot_name),
+      action: String(row.action),
+      target: row.target ? String(row.target) : null,
+      ok: row.ok === true,
+      detail: (row.detail && typeof row.detail === 'object' ? row.detail : {}) as Record<string, unknown>,
+      createdAt: String(row.created_at),
+    } satisfies AuditEvent));
+  },
 };
+
+function scopesOf(value: unknown): BotScope[] {
+  if (!Array.isArray(value)) return ['read'];
+  const scopes = value.filter((item): item is BotScope => typeof item === 'string' && (BOT_SCOPES as readonly string[]).includes(item));
+  return scopes.includes('read') ? scopes : ['read', ...scopes];
+}
+
+function mapBotKey(row: Row): BotKeyPublic {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    prefix: String(row.prefix),
+    scopes: scopesOf(row.scopes),
+    createdAt: String(row.created_at),
+    lastUsedAt: row.last_used_at ? String(row.last_used_at) : null,
+    revokedAt: row.revoked_at ? String(row.revoked_at) : null,
+  };
+}
+
+async function countBy(table: 'jobs' | 'notification_queue', column: 'status'): Promise<Record<string, number>> {
+  const { data, error } = await db().from(table).select(column);
+  if (error) throw new Error(error.message);
+  const counts: Record<string, number> = {};
+  for (const row of (data ?? []) as Row[]) {
+    const key = String(row[column] ?? '');
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}

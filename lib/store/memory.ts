@@ -24,7 +24,7 @@ import type {
   Subscriber,
 } from '@/lib/types';
 import { emptyCriteria } from '@/lib/types';
-import type { AdminCode, CodeCheck, JobInput, ResponseInput, Store, SubscribeResult } from './types';
+import type { AdminCode, AppStats, AuditEvent, AuditInput, BotKeyPublic, CodeCheck, JobInput, ResponseInput, Store, SubscribeResult } from './types';
 
 export const SEEDED_JOB_ID = '00000000-0000-4000-8000-000000000001';
 export const SEEDED_DRAFT_ID = '00000000-0000-4000-8000-000000000002';
@@ -40,12 +40,16 @@ type SecretSubscriber = Subscriber & {
   editTokenExpiresAt: string | null;
 };
 
+type StoredBotKey = BotKeyPublic & { keyHash: string };
+
 type State = {
   jobs: Job[];
   responses: ResponseRow[];
   subscribers: SecretSubscriber[];
   notifications: NotificationRow[];
   adminCodes: Map<string, AdminCode>;
+  botKeys: StoredBotKey[];
+  audit: AuditEvent[];
 };
 
 function clone<T>(value: T): T {
@@ -190,6 +194,8 @@ function seed(): State {
     ],
     notifications: [],
     adminCodes: new Map(),
+    botKeys: [],
+    audit: [],
   };
 }
 
@@ -507,4 +513,90 @@ export const memoryStore: Store = {
   async clearAdminCode(email) {
     state.adminCodes.delete(email.toLowerCase());
   },
+  async deleteJob(id) {
+    const before = state.jobs.length;
+    state.jobs = state.jobs.filter((job) => job.id !== id);
+    if (state.jobs.length === before) return false;
+    state.responses = state.responses.filter((row) => row.jobId !== id);
+    state.notifications = state.notifications.filter((row) => row.jobId !== id);
+    return true;
+  },
+  async stats() {
+    const countJobs = (status: Job['status']) => state.jobs.filter((job) => job.status === status).length;
+    const countNotes = (status: NotificationRow['status']) => state.notifications.filter((row) => row.status === status).length;
+    return {
+      jobs: { draft: countJobs('draft'), published: countJobs('published'), closed: countJobs('closed') },
+      subscribers: {
+        confirmed: state.subscribers.filter((row) => row.confirmedAt && !row.unsubscribedAt).length,
+        pending: state.subscribers.filter((row) => !row.confirmedAt && !row.unsubscribedAt).length,
+        unsubscribed: state.subscribers.filter((row) => row.unsubscribedAt).length,
+      },
+      responses: state.responses.length,
+      notifications: {
+        pending: countNotes('pending'),
+        sending: countNotes('sending'),
+        sent: countNotes('sent'),
+        failed: countNotes('failed'),
+        skipped: countNotes('skipped'),
+      },
+    } satisfies AppStats;
+  },
+  async createBotKey(input) {
+    const row: StoredBotKey = {
+      id: randomUUID(),
+      name: input.name,
+      keyHash: input.keyHash,
+      prefix: input.prefix,
+      scopes: input.scopes,
+      createdAt: new Date().toISOString(),
+      lastUsedAt: null,
+      revokedAt: null,
+    };
+    state.botKeys.push(row);
+    return publicKey(row);
+  },
+  async listBotKeys() {
+    return state.botKeys.map(publicKey).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
+  async findBotKeyByHash(keyHash) {
+    const row = state.botKeys.find((item) => item.keyHash === keyHash);
+    return row ? publicKey(row) : null;
+  },
+  async touchBotKey(id, at = new Date()) {
+    const row = state.botKeys.find((item) => item.id === id);
+    if (row) row.lastUsedAt = at.toISOString();
+  },
+  async revokeBotKey(id, at = new Date()) {
+    const row = state.botKeys.find((item) => item.id === id);
+    if (!row || row.revokedAt) return false;
+    row.revokedAt = at.toISOString();
+    return true;
+  },
+  async appendAudit(event: AuditInput) {
+    state.audit.push({
+      id: randomUUID(),
+      botKeyId: event.botKeyId,
+      botName: event.botName,
+      action: event.action,
+      target: event.target,
+      ok: event.ok,
+      detail: event.detail ?? {},
+      createdAt: new Date().toISOString(),
+    });
+  },
+  async listAudit(limit = 100) {
+    return state.audit.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+  },
 };
+
+function publicKey(row: StoredBotKey): BotKeyPublic {
+  return {
+    id: row.id,
+    name: row.name,
+    prefix: row.prefix,
+    scopes: row.scopes,
+    createdAt: row.createdAt,
+    lastUsedAt: row.lastUsedAt,
+    revokedAt: row.revokedAt,
+  };
+}

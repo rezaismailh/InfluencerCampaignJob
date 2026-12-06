@@ -69,6 +69,26 @@ npm run dev
 
 `DATA_DRIVER=memory` runs the UI with seed data and no Supabase. It is for local preview and Playwright. Do not set it in production.
 
+## 7. Bot keys and MCP
+
+A human admin creates a key at **Admin → Bots**. The secret is shown once and looks like `tali_…`. Tali stores only its hash. Revoking a key cuts it off immediately.
+
+Send it as `Authorization: Bearer tali_…`.
+
+- REST: `https://<domain>/api/admin/…` (see [`docs/api.md`](api.md))
+- MCP (Streamable HTTP): `https://<domain>/api/mcp`
+
+The same key works for both. Read is always on. Write covers creating and editing jobs. Notify is required to send subscriber email. Deleting a job and sending email also need `"confirm": true`. Publishing a job that targets everyone needs `"confirmAll": true`.
+
+For a Grok bot or any MCP client, add a Streamable HTTP connector:
+
+| Field | Value |
+| --- | --- |
+| URL | `https://<domain>/api/mcp` |
+| Header | `Authorization: Bearer tali_…` |
+
+There is no browser login on this path. The bot does not receive subscriber email addresses. Every call is listed under **Admin → Audit**. Keys are limited to 60 requests a minute per app process.
+
 Checks:
 
 ```bash

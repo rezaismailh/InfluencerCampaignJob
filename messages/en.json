@@ -152,7 +152,26 @@
     "pending": "Waiting to confirm",
     "unsubscribed": "Unsubscribed",
     "copyLink": "Copy link",
-    "publicLink": "Public link"
+    "publicLink": "Public link",
+    "bots": "Bots",
+    "audit": "Audit",
+    "botTitle": "Bot access",
+    "botBody": "A bot calls the admin API with a key instead of signing in here. The secret is shown once.",
+    "botName": "Name",
+    "botScopes": "What this key can do",
+    "scopeRead": "Read jobs, applications, and subscribers",
+    "scopeWrite": "Create and edit jobs",
+    "scopeNotify": "Send notification emails",
+    "createBot": "Create key",
+    "botSecret": "Copy this key now. Tali will not show it again.",
+    "revoke": "Revoke",
+    "revoked": "Revoked",
+    "lastUsed": "Last used {when}",
+    "neverUsed": "Not used yet",
+    "noBots": "No bot keys yet.",
+    "auditTitle": "Bot audit",
+    "noAudit": "No bot actions yet.",
+    "active": "Active"
   },
   "inApp": {
     "hint": "You opened Tali inside {app}. This page still works here.",
@@ -259,7 +278,10 @@
     "not_found": "We could not find that.",
     "job_not_open": "This job is not accepting applications.",
     "job_closed": "The deadline has passed.",
-    "sheets_not_configured": "Google Sheets is not set up. The application is still saved in the database."
+    "sheets_not_configured": "Google Sheets is not set up. The application is still saved in the database.",
+    "invalid_form": "The form could not be saved. Check each field's labels and options.",
+    "confirm_required": "This action needs an explicit confirmation.",
+    "bot_name": "Name the bot with at least two characters."
   },
   "email": {
     "confirmSubject": "Confirm your Tali job alerts",

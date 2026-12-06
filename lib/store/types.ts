@@ -42,6 +42,46 @@ export type SubscribeResult =
   | { kind: 'already'; subscriber: Subscriber }
   | { kind: 'pending'; subscriber: Subscriber; confirmToken: string };
 
+export const BOT_SCOPES = ['read', 'write', 'notify'] as const;
+export type BotScope = (typeof BOT_SCOPES)[number];
+
+export type BotKeyPublic = {
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: BotScope[];
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+};
+
+export type AuditEvent = {
+  id: string;
+  botKeyId: string | null;
+  botName: string;
+  action: string;
+  target: string | null;
+  ok: boolean;
+  detail: Record<string, unknown>;
+  createdAt: string;
+};
+
+export type AuditInput = {
+  botKeyId: string | null;
+  botName: string;
+  action: string;
+  target: string | null;
+  ok: boolean;
+  detail?: Record<string, unknown>;
+};
+
+export type AppStats = {
+  jobs: { draft: number; published: number; closed: number };
+  subscribers: { confirmed: number; pending: number; unsubscribed: number };
+  responses: number;
+  notifications: { pending: number; sending: number; sent: number; failed: number; skipped: number };
+};
+
 export interface Store {
   listPublicJobs(): Promise<PublicJob[]>;
   getPublicJob(slug: string): Promise<PublicJob | null>;
@@ -72,4 +112,13 @@ export interface Store {
   adminCode(email: string): Promise<AdminCode | null>;
   bumpAdminAttempt(email: string): Promise<number>;
   clearAdminCode(email: string): Promise<void>;
+  deleteJob(id: string): Promise<boolean>;
+  stats(): Promise<AppStats>;
+  createBotKey(input: { name: string; keyHash: string; prefix: string; scopes: BotScope[] }): Promise<BotKeyPublic>;
+  listBotKeys(): Promise<BotKeyPublic[]>;
+  findBotKeyByHash(keyHash: string): Promise<BotKeyPublic | null>;
+  touchBotKey(id: string, at?: Date): Promise<void>;
+  revokeBotKey(id: string, at?: Date): Promise<boolean>;
+  appendAudit(event: AuditInput): Promise<void>;
+  listAudit(limit?: number): Promise<AuditEvent[]>;
 }

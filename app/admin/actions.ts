@@ -1,24 +1,15 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { z } from 'zod';
 import { requireAdmin } from '@/lib/admin';
-import { parseCriteriaJson } from '@/lib/criteria';
 import { sendEmail } from '@/lib/email/send';
-import { normalizeForm, validateFields } from '@/lib/form';
+import { parseJobWrite } from '@/lib/job-schema';
 import { deliverEmailBatch, enqueueMatches, ensureSheet, retrySheetWrites } from '@/lib/jobs/pipeline';
 import { NOTIFY_BATCH } from '@/lib/limits';
 import { googleSheets, sheetShareEmails, sheetsConfigured } from '@/lib/sheets/google';
 import { siteUrl } from '@/lib/site';
 import { getStore } from '@/lib/store';
-import { criteriaIsOpen } from '@/lib/types';
 import { localeParam, withQuery } from '@/lib/url';
-
-const textFields = z.object({
-  titleId: z.string().trim().min(1).max(160),
-  titleEn: z.string().trim().min(1).max(160),
-  brand: z.string().trim().min(1).max(80),
-});
 
 export async function saveJobAction(formData: FormData) {
   const admin = await requireAdmin();
@@ -29,47 +20,28 @@ export async function saveJobAction(formData: FormData) {
     redirect(withQuery(id ? `/admin/job/${id}/ubah` : '/admin/job/baru', { lang, error }));
   }
 
-  const title = { id: String(formData.get('title_id') ?? ''), en: String(formData.get('title_en') ?? '') };
-  const brand = String(formData.get('brand') ?? '');
-  const checked = textFields.safeParse({ titleId: title.id, titleEn: title.en, brand });
-  if (!checked.success) {
-    const path = String(checked.error.issues[0]?.path[0] ?? '');
-    fail(path === 'brand' ? 'brand_required' : 'title_required');
-  }
-
-  let form;
-  let criteria;
+  let rawForm: unknown = [];
+  let rawCriteria: unknown = {};
   try {
-    form = normalizeForm(JSON.parse(String(formData.get('form_json') ?? '[]')));
-    const parsedCriteria = parseCriteriaJson(String(formData.get('criteria_json') ?? '{}'));
-    if (!parsedCriteria.ok) fail(parsedCriteria.error);
-    criteria = parsedCriteria.criteria;
+    rawForm = JSON.parse(String(formData.get('form_json') ?? '[]'));
+    rawCriteria = JSON.parse(String(formData.get('criteria_json') ?? '{}'));
   } catch {
     fail('invalid_criteria');
   }
-
-  const fieldError = validateFields(form, intent === 'publish' ? 'publish' : 'save');
-  if (fieldError) fail(fieldError);
-  if (intent === 'publish' && criteriaIsOpen(criteria) && formData.get('confirm_all') !== 'yes') fail('criteria_confirm');
-
   const deadlineRaw = String(formData.get('deadline') ?? '').trim();
+  const parsed = parseJobWrite({
+    title: { id: String(formData.get('title_id') ?? ''), en: String(formData.get('title_en') ?? '') },
+    description: { id: String(formData.get('description_id') ?? ''), en: String(formData.get('description_en') ?? '') },
+    brand: String(formData.get('brand') ?? ''),
+    deadline: deadlineRaw || null,
+    compensation: { id: String(formData.get('compensation_id') ?? ''), en: String(formData.get('compensation_en') ?? '') },
+    form: rawForm,
+    criteria: rawCriteria,
+  }, intent === 'publish' ? 'publish' : 'save', formData.get('confirm_all') === 'yes');
+  if (!parsed.ok) fail(parsed.error);
+
   const store = getStore();
-  const saved = await store.saveJob({
-    id: id || undefined,
-    title: { id: checked.data.titleId, en: checked.data.titleEn },
-    description: {
-      id: String(formData.get('description_id') ?? '').trim().slice(0, 5000),
-      en: String(formData.get('description_en') ?? '').trim().slice(0, 5000),
-    },
-    brand: checked.data.brand,
-    deadline: /^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw) ? deadlineRaw : null,
-    compensation: {
-      id: String(formData.get('compensation_id') ?? '').trim().slice(0, 300),
-      en: String(formData.get('compensation_en') ?? '').trim().slice(0, 300),
-    },
-    form,
-    criteria,
-  });
+  const saved = await store.saveJob({ id: id || undefined, ...parsed.value });
 
   if (intent !== 'publish') redirect(withQuery(`/admin/job/${saved.id}`, { lang, status: 'saved' }));
 

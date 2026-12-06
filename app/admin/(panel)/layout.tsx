@@ -21,6 +21,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin" className="inline-flex min-h-11 items-center">{t('jobs')}</Link>
           <Link href="/admin/job/baru" className="inline-flex min-h-11 items-center">{t('newJob')}</Link>
           <Link href="/admin/pelanggan" className="inline-flex min-h-11 items-center">{t('subscribers')}</Link>
+          <Link href="/admin/bot" className="inline-flex min-h-11 items-center">{t('bots')}</Link>
+          <Link href="/admin/jejak" className="inline-flex min-h-11 items-center">{t('audit')}</Link>
           <form action={logoutAction}>
             <button type="submit" className="inline-flex min-h-11 items-center text-gading">{t('logout')}</button>
           </form>

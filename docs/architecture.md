@@ -36,6 +36,8 @@ File fields go to the `submissions` bucket. The sheet cell is the public URL. Th
 
 Channels: `lib/channels/types.ts` describes email and WhatsApp. Only email is implemented. The queue already allows `channel = 'whatsapp'`. `lib/social-connect.ts` is the placeholder for TikTok Login Kit and the Instagram API (creator and business accounts). Neither is wired to a route.
 
+Bots use a bearer key (`bot_keys`, hash only) on `/api/admin/*` and on the Streamable HTTP MCP endpoint `/api/mcp`. Both call `lib/bot/ops.ts`, which validates jobs with `lib/job-schema.ts` — the same function the admin screen uses. Deletes and notification sends require `confirm: true`. Each accepted key's calls are appended to `audit_events`.
+
 ## Phase 2 (not built)
 
 - WhatsApp Cloud API notifications, using the official business platform. Implement `lib/channels/whatsapp.ts` and enqueue `channel = 'whatsapp'` from the same matcher.

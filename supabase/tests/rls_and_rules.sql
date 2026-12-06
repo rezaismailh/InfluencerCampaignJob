@@ -121,3 +121,19 @@ insert into public.notification_queue (job_id, subscriber_id, channel)
 select j.id, s.id, 'whatsapp' from public.jobs j, public.subscribers s where j.slug = 'open';
 
 reset role;
+
+set role anon;
+do $$
+begin
+  begin
+    perform 1 from public.bot_keys;
+    raise exception 'anon could read bot keys';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.audit_events;
+    raise exception 'anon could read the audit log';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;

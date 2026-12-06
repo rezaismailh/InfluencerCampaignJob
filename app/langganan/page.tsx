@@ -16,8 +16,8 @@ export default async function SubscribePage({ searchParams }: { searchParams: Pr
   const locale = await getLocale();
   return (
     <PublicFrame>
-      <h1 className="text-2xl font-bold leading-8">{t('title')}</h1>
-      <p className="mt-2 mb-4 text-[15px] text-teks-redup">{t('body')}</p>
+      <h1 className="text-[32px] font-extrabold leading-10">{t('title')}</h1>
+      <p className="mt-3 mb-8 text-base leading-6 text-teks-redup">{t('body')}</p>
       {status === 'sent' && <Alert tone="success"><p className="font-bold" data-testid="subscribe-sent">{t('sentTitle')}</p><p className="mt-1">{t('sentBody')}</p></Alert>}
       {status === 'already' && (
         <Alert tone="info">

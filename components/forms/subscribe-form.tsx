@@ -9,9 +9,8 @@ import { Alert } from '@/components/ui/alert';
 import { Field, Input, Select } from '@/components/ui/field';
 import { NICHES } from '@/lib/niches';
 import { parseSubscriberForm } from '@/lib/form';
-import { PLATFORMS } from '@/lib/types';
+import { GENDERS, PLATFORMS } from '@/lib/types';
 import { TIERS, tierRange } from '@/lib/tiers';
-import { GENDERS } from '@/lib/types';
 
 const clientSchema = z.object({
   email: z.string().trim().email(),
@@ -19,6 +18,8 @@ const clientSchema = z.object({
   tier: z.string().min(1),
   gender: z.string().min(1),
 });
+
+const chip = 'inline-flex min-h-11 cursor-pointer items-center rounded-full border border-garis bg-kertas px-4 text-[15px] has-[:checked]:border-nila-800 has-[:checked]:bg-nila-800 has-[:checked]:text-gading';
 
 export function SubscribeForm({
   locale,
@@ -44,7 +45,7 @@ export function SubscribeForm({
       action="/api/subscribe"
       method="post"
       data-testid="subscribe-form"
-      className="space-y-4"
+      className="space-y-8"
       onSubmit={(event) => {
         const parsed = parseSubscriberForm(new FormData(event.currentTarget));
         if (!parsed.ok) {
@@ -58,35 +59,40 @@ export function SubscribeForm({
         <label>{t('company')}<input name="company" tabIndex={-1} autoComplete="off" /></label>
       </div>
       {shown && <Alert tone="danger">{tErr.has(shown as 'generic') ? tErr(shown as 'generic') : tErr('generic')}</Alert>}
-      <Field htmlFor="email" label={t('email')}>
+      <Field htmlFor="email" label={t('email')} hint={t('emailHint')}>
         <Input id="email" type="email" autoComplete="email" required {...form.register('email')} />
       </Field>
-      <Field htmlFor="country" label={t('country')}>
-        <Select id="country" required {...form.register('country')} defaultValue="ID">
-          {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
-        </Select>
-      </Field>
-      <Field htmlFor="region" label={t('region')} hint={t('regionHint')}>
-        <Input id="region" name="region" autoComplete="address-level1" maxLength={80} />
-      </Field>
-      <fieldset className="space-y-2">
-        <legend className="text-[15px] font-bold">{t('niches')}</legend>
-        {NICHES.map((niche) => (
-          <label key={niche} className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="niches" value={niche} className="size-5 accent-nila-800" />
-            {tNiche(niche)}
-          </label>
-        ))}
-      </fieldset>
+      <div className="space-y-6">
+        <Field htmlFor="country" label={t('country')}>
+          <Select id="country" required autoComplete="country" {...form.register('country')} defaultValue="ID">
+            {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
+          </Select>
+        </Field>
+        <Field htmlFor="region" label={t('region')} hint={t('regionHint')}>
+          <Input id="region" name="region" autoComplete="address-level2" maxLength={80} />
+        </Field>
+      </div>
       <fieldset className="space-y-3">
-        <legend className="text-[15px] font-bold">{t('platforms')}</legend>
+        <legend className="text-[15px] font-semibold">{t('niches')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {NICHES.map((niche) => (
+            <label key={niche} className={chip}>
+              <input type="checkbox" name="niches" value={niche} className="sr-only" />
+              {tNiche(niche)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="space-y-4">
+        <legend className="text-[15px] font-semibold">{t('platforms')}</legend>
+        <p className="text-[13px] leading-[18px] text-teks-redup">{t('platformHint')}</p>
         {PLATFORMS.map((platform) => (
           <Field key={platform} htmlFor={`username_${platform}`} label={t('username', { platform: tPlatform(platform) })}>
-            <Input id={`username_${platform}`} name={`username_${platform}`} autoCapitalize="none" autoCorrect="off" placeholder="@" />
+            <Input id={`username_${platform}`} name={`username_${platform}`} autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="@nama" autoComplete="off" />
           </Field>
         ))}
       </fieldset>
-      <Field htmlFor="tier" label={t('tier')}>
+      <Field htmlFor="tier" label={t('tier')} hint={t('tierHint')}>
         <Select id="tier" required {...form.register('tier')} defaultValue="nano">
           {TIERS.map((tier) => <option key={tier} value={tier}>{tTier(tier, { range: tierRange(tier, locale) })}</option>)}
         </Select>
@@ -96,11 +102,11 @@ export function SubscribeForm({
           {GENDERS.map((gender) => <option key={gender} value={gender}>{tGender(gender)}</option>)}
         </Select>
       </Field>
-      <label className="flex min-h-11 items-start gap-3 text-[15px] leading-6">
-        <input type="checkbox" name="consent" value="yes" required className="mt-1 size-5 accent-nila-800" />
+      <label className="flex items-start gap-3 rounded-2xl border border-garis bg-kertas p-4 text-[15px] leading-6">
+        <input type="checkbox" name="consent" value="yes" required className="mt-1 size-5 shrink-0 accent-nila-800" />
         <span>{t('consent')}</span>
       </label>
-      <button type="submit" data-testid="subscribe-submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-[14px] bg-nila-800 px-5 font-bold text-gading">
+      <button type="submit" data-testid="subscribe-submit" className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-nila-800 px-5 text-[15px] font-bold text-gading">
         {t('submit')}
       </button>
     </form>

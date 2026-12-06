@@ -28,28 +28,30 @@ export default async function JobPage({
 
   return (
     <PublicFrame>
-      <Link href="/" className="mb-3 inline-flex min-h-11 items-center font-bold text-nila-800">{t('back')}</Link>
+      <Link href="/" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-nila-800">{t('back')}</Link>
       {!job ? (
         <Alert tone="warning">{t('notFound')}</Alert>
+      ) : status === 'sent' ? (
+        <div className="mt-6 space-y-3" data-testid="apply-success">
+          <h1 className="text-[32px] font-extrabold leading-10">{t('successTitle')}</h1>
+          <p className="text-base leading-6 text-teks-redup">{t('successBody')}</p>
+          <Link href="/" className="inline-flex min-h-11 items-center font-bold text-nila-800">{t('back')}</Link>
+        </div>
       ) : (
-        <article className="space-y-4">
-          <header>
-            <p className="text-[13px] font-bold text-teks-redup">{t('brandBy', { brand: job.brand })}</p>
-            <h1 className="text-2xl font-bold leading-8">{pickLocale(job.title, locale)}</h1>
-            {pickLocale(job.compensation, locale) && (
-              <p className="mt-2 text-[15px]">{home('compensation')}: {pickLocale(job.compensation, locale)}</p>
-            )}
-            {job.deadline && <p className="text-[13px] text-teks-redup">{home('deadline', { date: formatDay(job.deadline, locale) })}</p>}
+        <article className="mt-2 space-y-8">
+          <header className="space-y-2">
+            <p className="text-[13px] text-teks-redup">{job.brand}</p>
+            <h1 className="text-[32px] font-extrabold leading-10">{pickLocale(job.title, locale)}</h1>
+            <p className="text-[15px] text-teks-redup">
+              {[
+                pickLocale(job.compensation, locale),
+                job.deadline ? home('deadline', { date: formatDay(job.deadline, locale) }) : '',
+              ].filter(Boolean).join(' · ')}
+            </p>
           </header>
-          {pickLocale(job.description, locale) && <p className="whitespace-pre-wrap text-[15px] leading-6">{pickLocale(job.description, locale)}</p>}
+          {pickLocale(job.description, locale) && <p className="whitespace-pre-wrap text-base leading-7">{pickLocale(job.description, locale)}</p>}
           {!job.accepting && <Alert tone="warning">{t('closed')}</Alert>}
-          {status === 'sent' && (
-            <Alert tone="success">
-              <p className="font-bold" data-testid="apply-success">{t('successTitle')}</p>
-              <p className="mt-1">{t('successBody')}</p>
-            </Alert>
-          )}
-          {job.accepting && status !== 'sent' && (
+          {job.accepting && (
             <ApplyForm slug={job.slug} fields={job.form} locale={locale} error={error} fieldId={field} />
           )}
         </article>

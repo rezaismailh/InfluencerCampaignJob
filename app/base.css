@@ -18,7 +18,7 @@ body {
   line-height: 1.5;
 }
 input, select, textarea, button { font: inherit; box-sizing: border-box; }
-input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="date"], input[type="number"], select, textarea {
+input[type="text"]:not([class]), input[type="email"]:not([class]), input[type="tel"]:not([class]), input[type="url"]:not([class]), input[type="date"]:not([class]), input[type="number"]:not([class]), select:not([class]), textarea:not([class]) {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -28,7 +28,7 @@ input[type="text"], input[type="email"], input[type="tel"], input[type="url"], i
   border-radius: 12px;
   background: var(--kertas);
 }
-button, input[type="submit"] {
+button:not([class]), input[type="submit"]:not([class]) {
   min-height: 44px;
   padding: 8px 16px;
   border: 0;
@@ -37,5 +37,7 @@ button, input[type="submit"] {
   color: var(--gading);
   font-weight: 700;
 }
-a { color: var(--nila); }
+/* Unlayered rules beat Tailwind @layer utilities. Only style elements that
+   have no class, so "Indonesia" stays cream on the navy language pill. */
+a:not([class]) { color: var(--nila); }
 img { max-width: 100%; height: auto; }

@@ -30,8 +30,8 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
 
   return (
     <PublicFrame>
-      <h1 className="text-2xl font-bold">{t('title')}</h1>
-      <p className="mt-2 mb-4 text-[15px] text-teks-redup">{t('body')}</p>
+      <h1 className="text-[32px] font-extrabold leading-10">{t('title')}</h1>
+      <p className="mt-3 mb-8 text-base leading-6 text-teks-redup">{t('body')}</p>
       {error && <div className="mb-4"><Alert tone="danger">{tErr.has(error as 'generic') ? tErr(error as 'generic') : tErr('generic')}</Alert></div>}
       {status === 'saved' && <Alert tone="success"><p className="font-bold" data-testid="edit-saved">{t('savedTitle')}</p><p className="mt-1">{t('savedBody')}</p></Alert>}
       {!subscriber && !sent && status !== 'saved' && (

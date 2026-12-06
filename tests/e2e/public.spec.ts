@@ -44,14 +44,14 @@ test.describe('public pages inside in-app browsers', () => {
     await page.getByLabel('Nama').fill('Rani');
     await page.getByLabel('Email', { exact: true }).fill('rani.lamar@example.com');
     await page.locator('input[type="file"]').setInputFiles({ name: 'contoh.png', mimeType: 'image/png', buffer: Buffer.from('png') });
-    await page.getByRole('button', { name: 'Kirim lamaran' }).click();
+    await page.getByRole('button', { name: 'Kirim jawaban' }).click();
     await expect(page.getByTestId('apply-success')).toBeVisible();
 
     await page.goto('/langganan?lang=id');
     await shot(page, 'subscribe-id');
     await page.getByLabel('Email', { exact: true }).fill('e2e@example.com');
     await page.getByLabel('Kecantikan').check();
-    await page.getByLabel('Username Instagram').fill('e2e.rani');
+    await page.getByLabel('Instagram').fill('e2e.rani');
     await page.getByRole('checkbox', { name: /Saya setuju/ }).check();
     await page.getByTestId('subscribe-submit').click();
     await expect(page.getByTestId('subscribe-sent')).toBeVisible();
@@ -69,13 +69,13 @@ test.describe('public pages inside in-app browsers', () => {
 
   test('english screens and the form builder', async ({ page }) => {
     await page.goto('/?lang=en');
-    await expect(page.getByRole('heading', { name: 'Jobs that fit your content.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Open jobs' })).toBeVisible();
     await shot(page, 'home-en');
     await page.goto('/job/ulasan-skincare?lang=en');
     await expect(page.getByLabel('Name')).toBeVisible();
     await shot(page, 'form-en');
     await page.goto('/langganan?lang=en');
-    await expect(page.getByRole('button', { name: 'Email me a confirmation' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send the confirmation email' })).toBeVisible();
     await shot(page, 'subscribe-en');
 
     await page.goto('/admin/masuk?lang=en');
@@ -92,7 +92,7 @@ test.describe('public pages inside in-app browsers', () => {
     await expect(page.getByTestId('builder-field')).toHaveCount(before + 1);
 
     await page.goto('/admin/job/00000000-0000-4000-8000-000000000001/ubah?lang=id');
-    await expect(page.getByRole('button', { name: 'Tambah isian' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tambah pertanyaan' })).toBeVisible();
     await shot(page, 'builder-id');
   });
 });
@@ -108,7 +108,7 @@ test.describe('without javascript', () => {
     await expect(page.getByTestId('subscribe-form')).toBeVisible();
     await page.getByLabel('Email', { exact: true }).fill('nojs@example.com');
     await page.getByLabel('Kecantikan').check();
-    await page.getByLabel('Username Instagram').fill('nojs');
+    await page.getByLabel('Instagram').fill('nojs');
     await page.getByRole('checkbox', { name: /Saya setuju/ }).check();
     await page.getByTestId('subscribe-submit').click();
     await expect(page.getByTestId('subscribe-sent')).toBeVisible();

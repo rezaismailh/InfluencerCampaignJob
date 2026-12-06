@@ -13,7 +13,7 @@ export function ErrorScreen({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => { reportClientError(error); }, [error]);
   const inApp = typeof navigator !== 'undefined' ? detectInApp(navigator.userAgent) : null;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 py-10">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
       <h1 className="text-[26px] font-extrabold leading-8">{t('title')}</h1>
       <p className="text-teks-redup">{t('body')}</p>
       {inApp && <p className="rounded-2xl border border-garis bg-kertas p-4 text-[15px]">{t(inApp.os === 'android' ? 'inAppAndroid' : 'inAppIos')}</p>}

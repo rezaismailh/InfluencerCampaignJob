@@ -12,8 +12,8 @@ export function Field({ label, hint, error, children, htmlFor }: {
   htmlFor?: string;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-[15px] font-bold leading-5">{label}</label>
+    <div className="space-y-2">
+      <label htmlFor={htmlFor} className="block text-[15px] font-semibold leading-5">{label}</label>
       {children}
       {hint && !error && <p className="text-[13px] leading-[18px] text-teks-redup">{hint}</p>}
       {error && <p className="text-[13px] leading-[18px] text-bahaya" role="alert">{error}</p>}

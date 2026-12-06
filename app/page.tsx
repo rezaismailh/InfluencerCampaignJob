@@ -1,82 +1,46 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
-import { CalendarClock, Mail, MessageCircle, MessageSquareText, Wallet } from 'lucide-react';
-import { ButtonLink } from '@/components/ui/button';
-import { Wordmark } from '@/components/wordmark';
-import { getViewer, homeFor } from '@/lib/auth';
-import { contact } from '@/lib/contact';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { PublicFrame } from '@/components/public-frame';
+import { buttonClass } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/page';
+import { pickLocale } from '@/lib/copy';
+import { formatDay } from '@/lib/dates';
+import { getStore } from '@/lib/store';
 
-export default async function Splash() {
-  const viewer = await getViewer();
-  if (viewer) redirect(viewer.profile.onboarded_at || viewer.profile.role !== 'creator' ? homeFor(viewer.profile.role) : '/onboarding');
-  const t = await getTranslations('splash');
-  const points = [
-    { icon: MessageSquareText, title: t('point1Title'), body: t('point1Body') },
-    { icon: CalendarClock, title: t('point2Title'), body: t('point2Body') },
-    { icon: Wallet, title: t('point3Title'), body: t('point3Body') },
-  ];
-  const tl = await getTranslations('legal');
-  const { wa, email } = contact();
+export const dynamic = 'force-dynamic';
 
+export default async function HomePage() {
+  const t = await getTranslations('home');
+  const locale = await getLocale();
+  const jobs = await getStore().listPublicJobs();
   return (
-    <main className="min-h-dvh bg-nila-800 text-gading">
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-10 pt-16">
-        <div className="flex flex-col items-center text-center">
-          <Wordmark on="dark" height={96} />
-          <p className="mt-2 text-lg font-medium">Tied to trust.</p>
-        </div>
-
-        <h1 className="mt-12 text-[32px] font-extrabold leading-10 tracking-[-0.5px]">{t('title')}</h1>
-        <p className="mt-3 text-gading/90">{t('body')}</p>
-
-        <ul className="mt-8 space-y-4">
-          {points.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex gap-3">
-              <Icon className="mt-0.5 size-6 shrink-0 text-limau-400" strokeWidth={2} aria-hidden />
-              <div>
-                <p className="font-bold">{title}</p>
-                <p className="text-[15px] text-gading/80">{body}</p>
-              </div>
-            </li>
-          ))}
+    <PublicFrame>
+      <section className="mb-6 rounded-3xl bg-nila-800 px-5 py-6 text-gading">
+        <p className="text-sm font-bold text-limau-400">{t('kicker')}</p>
+        <h1 className="mt-2 text-[32px] font-extrabold leading-10 tracking-tight">{t('title')}</h1>
+        <p className="mt-2 text-[15px] leading-6 text-gading/90">{t('body')}</p>
+        <Link href="/langganan" className={buttonClass('accent', 'md', 'mt-4')}>{t('subscribe')}</Link>
+      </section>
+      <h2 className="mb-3 text-xl font-bold">{t('openJobs')}</h2>
+      {jobs.length === 0 ? (
+        <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
+      ) : (
+        <ul data-testid="job-list" className="space-y-3">
+          {jobs.map((job) => {
+            const compensation = pickLocale(job.compensation, locale);
+            return (
+              <li key={job.id}>
+                <Link href={`/job/${job.slug}`} className="block rounded-2xl border border-garis bg-kertas p-4">
+                  <p className="text-[13px] font-bold text-teks-redup">{job.brand}</p>
+                  <p className="mt-1 text-lg font-bold leading-7">{pickLocale(job.title, locale)}</p>
+                  {compensation && <p className="mt-2 text-[15px]">{t('compensation')}: {compensation}</p>}
+                  {job.deadline && <p className="mt-1 text-[13px] text-teks-redup">{t('deadline', { date: formatDay(job.deadline, locale) })}</p>}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-
-        <div className="mt-auto space-y-3 pt-10">
-          <ButtonLink href="/masuk" variant="accent" className="w-full">{t('creatorCta')}</ButtonLink>
-          <ButtonLink href="/job" variant="outlineLight" className="w-full">{t('browseJobs')}</ButtonLink>
-          <ButtonLink href="/masuk" variant="ghostLight" className="w-full">{t('login')}</ButtonLink>
-        </div>
-        {(wa || email) && (
-          <p id="brand" className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-gading/70">
-            <span>{t('brandCta')}</span>
-            {wa && (
-              <a
-                href={`https://wa.me/${wa}?text=${encodeURIComponent(t('brandWhatsappMessage'))}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 font-bold text-gading underline underline-offset-4"
-              >
-                <MessageCircle className="size-4" aria-hidden />
-                {t('brandWhatsapp')}
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}?subject=${encodeURIComponent(t('brandEmailSubject'))}`}
-                className="inline-flex min-h-11 items-center gap-1.5 font-bold text-gading underline underline-offset-4"
-              >
-                <Mail className="size-4" aria-hidden />
-                {t('brandEmail')}
-              </a>
-            )}
-          </p>
-        )}
-        <p className="mt-6 flex justify-center gap-4 text-[13px] text-gading/60">
-          <Link href="/privasi" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{tl('privacyLink')}</Link>
-          <Link href="/ketentuan" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{tl('termsLink')}</Link>
-        </p>
-      </div>
-    </main>
+      )}
+    </PublicFrame>
   );
 }

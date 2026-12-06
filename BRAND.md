@@ -6,7 +6,9 @@ Dokumen ini adalah sumber kebenaran untuk identitas brand Tali. Semua keputusan 
 
 ## 1. Ringkasan produk
 
-**Tali** adalah platform influencer marketing yang menghubungkan brand dengan **nano dan micro creator** (kisaran ribuan hingga puluhan ribu followers). Modelnya mirip Partipost: brand membuat campaign, banyak creator kecil ikut serta, dampaknya kolektif.
+**Tali** adalah tempat sourcing kreator. Tim Tali membuka lowongan, kreator mengisi formulir lowongan itu, dan yang sudah berlangganan mendapat email kalau targetnya cocok (niche, platform, tier, gender, negara). Pembayaran dan eksekusi konten tidak diurus di aplikasi ini.
+
+Identitas visual di bawah tetap berlaku. Janji "dibayar tepat waktu" adalah standar kerja tim, bukan klaim di layar, karena aplikasi tidak memproses transfer.
 
 - **Pasar awal:** Indonesia.
 - **Arah jangka panjang:** ekspansi ke Asia Tenggara dan pasar global. Nama, visual, dan copy dirancang tidak terlalu lokal.
@@ -147,10 +149,10 @@ Skala lengkap ada di `tokens.css` (Tailwind v4) dan `tokens.json`.
 
 ## 9. Prinsip produk (yang memengaruhi UI)
 
-1. **Transparansi pembayaran di depan.** Setiap campaign menampilkan fee, syarat, dan tanggal pembayaran sebelum creator bergabung.
-2. **Status selalu terlihat.** Alur konten: Diundang → Bergabung → Konten dikirim → Direview → Disetujui → Dibayar. Tampilkan sebagai timeline yang jelas.
-3. **Ringan untuk HP spek rendah dan koneksi lambat.** Banyak nano creator memakai HP entry-level. Hindari aset berat, prioritaskan kecepatan.
-4. **Dua sisi, satu brand.** Creator dan brand melihat produk yang sama secara visual, tapi dengan bahasa yang disesuaikan.
+1. **Yang ditawarkan terlihat sebelum orang mengirim lamaran.** Kompensasi, batas kirim, dan brief ada di kartu lowongan.
+2. **Status lowongan terlihat.** Terbuka atau ditutup, tanpa alur yang tersembunyi.
+3. **Ringan untuk HP spek rendah, koneksi lambat, dan browser di dalam aplikasi.** Banyak kreator membuka tautan dari Instagram atau TikTok. Halaman harus tetap bisa diisi kalau JavaScript atau service worker gagal.
+4. **Satu brand.** Halaman publik dan admin memakai visual yang sama, dengan bahasa yang disesuaikan.
 
 ## 10. PWA
 
@@ -158,7 +160,7 @@ Skala lengkap ada di `tokens.css` (Tailwind v4) dan `tokens.json`.
 {
   "name": "Tali",
   "short_name": "Tali",
-  "description": "Platform campaign untuk creator. Tied to trust.",
+  "description": "Lowongan kreator. Tied to trust.",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#24206B",
@@ -172,7 +174,7 @@ Skala lengkap ada di `tokens.css` (Tailwind v4) dan `tokens.json`.
 }
 ```
 
-Splash / layar sambutan: latar nila, wordmark gading di tengah, tagline "Tied to trust." di bawahnya, tombol "Daftar sebagai Creator" (limau), lalu tautan kecil "Brand atau agensi? WhatsApp · Email" di bagian bawah.
+Layar pembuka: pita nila, tagline "Tied to trust." berwarna limau, judul, lalu tombol limau "Daftar kabar lowongan". Di bawahnya daftar lowongan yang sedang dibuka.
 
 ## 11. Catatan terbuka
 

@@ -4,8 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Tali',
     short_name: 'Tali',
-    description: 'Platform campaign untuk creator. Tied to trust.',
-    start_url: '/lanjut',
+    description: 'Creator jobs. Tied to trust.',
+    start_url: '/',
     display: 'standalone',
     theme_color: '#24206B',
     background_color: '#24206B',

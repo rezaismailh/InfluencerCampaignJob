@@ -1,0 +1,41 @@
+/* Plain stylesheet for browsers that drop Tailwind's @layer rules (older Android WebViews).
+   Hex values mirror styles/tokens.css. Class selectors in the app override these when Tailwind loads. */
+:root {
+  --nila: #24206b;
+  --gading: #f7f5ef;
+  --latar: #f6f5fa;
+  --teks: #1a174f;
+  --garis: #e3e1ee;
+  --kertas: #ffffff;
+}
+html { color-scheme: light; }
+body {
+  margin: 0;
+  background: var(--latar);
+  color: var(--teks);
+  font-family: "Plus Jakarta Sans Variable", "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+input, select, textarea, button { font: inherit; box-sizing: border-box; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="date"], input[type="number"], select, textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  background: var(--kertas);
+}
+button, input[type="submit"] {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--nila);
+  color: var(--gading);
+  font-weight: 700;
+}
+a { color: var(--nila); }
+img { max-width: 100%; height: auto; }
